@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Placement Test</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: repeating-linear-gradient(
+    white,
+    white 28px,
+    #d9e8ff 29px
+  );
+  padding:20px;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 0 15px #ccc;
+}
+
+.question{
+  border:2px solid #c00000;
+  border-radius:12px;
+  padding:20px;
+  margin:20px 0;
+  background:#fffdf5;
+}
+
+button{
+  padding:12px 20px;
+  margin:10px 5px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.next{
+  background:#0070c0;
+  color:white;
+}
+
+.prev{
+  background:#666;
+  color:white;
+}
+
+.submit{
+  background:#00a651;
+  color:white;
+}
+
+input[type=text]{
+  padding:12px;
+  width:95%;
+  font-size:16px;
+}
+
+.result{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:20px;
+  color:#007000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Placement Test</h2>
+
+<label>Student Name:</label>
+<input type="text" id="studentName" placeholder="Write student name">
+
+<div id="quiz"></div>
+
+<button class="prev" onclick="previousQuestion()">Previous</button>
+<button class="next" onclick="nextQuestion()">Next</button>
+<button class="submit" onclick="submitTest()">Submit</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const WEB_APP_URL = "PUT_YOUR_GOOGLE_SCRIPT_URL_HERE";
+
+const questions = [
+
+["I usually _____ coffee in the morning.",["drink","drinks","drinking","drank"],0],
+["She _____ to work by bus every day.",["go","goes","going","gone"],1],
+["We _____ football on Fridays.",["play","plays","playing","played"],0],
+["He _____ like spicy food.",["don’t","doesn’t","isn’t","not"],1],
+["_____ you work here?",["Do","Does","Are","Is"],0],
+["My father _____ TV every evening.",["watch","watches","watching","watched"],1],
+["I _____ my homework now.",["do","am doing","does","did"],1],
+["Look! The children _____.",["run","are running","runs","ran"],1],
+["We _____ lunch at the moment.",["have","are having","has","had"],1],
+["Yesterday, I _____ to the mall.",["go","went","gone","going"],1],
+
+["She _____ her homework last night.",["finish","finished","finishing","finishes"],1],
+["They _____ at home yesterday evening.",["was","were","are","be"],1],
+["I _____ tired after work yesterday.",["was","were","am","be"],0],
+["Did you _____ the lesson?",["understood","understand","understanding","understands"],1],
+["We didn’t _____ football yesterday.",["played","play","playing","plays"],1],
+["There _____ a book on the table.",["is","are","am","be"],0],
+["There _____ many students in the room.",["is","are","am","be"],1],
+["I can _____ English.",["speaking","speak","speaks","spoke"],1],
+["He can’t _____ a car.",["drives","driving","drive","drove"],2],
+["There isn’t _____ milk in the fridge.",["some","any","many","much"],1],
+
+["How _____ students are there?",["much","many","old","long"],1],
+["I’d like _____ tea, please.",["some","any","much","many"],0],
+["This car is _____ than that car.",["fast","faster","fastest","more fast"],1],
+["He is the _____ student in the class.",["good","better","best","most good"],2],
+["I usually get up _____ 6 a.m.",["in","on","at","from"],2],
+
+["A person who repairs cars is a _____.",["mechanic","waiter","pilot","baker"],0],
+["A _____ works in a restaurant.",["dentist","waiter","engineer","lawyer"],1],
+["The opposite of cheap is _____.",["modern","expensive","noisy","weak"],1],
+["Dangerous means _____.",["safe","risky","clean","useful"],1],
+["A _____ works in a hospital.",["doctor","mechanic","driver","farmer"],0],
+
+["The opposite of fast is _____.",["slow","loud","crowded","bright"],0],
+["A person who flies a plane is a _____.",["pilot","baker","tailor","waiter"],0],
+["Crowded means _____.",["empty","full of people","quiet","dangerous"],1],
+["A customer is someone who _____ things.",["repairs","buys","teaches","paints"],1],
+["Exhausted means very _____.",["tired","excited","hungry","angry"],0],
+
+["A chef works in a _____.",["school","kitchen","airport","garage"],1],
+["The opposite of clean is _____.",["dirty","quiet","soft","strong"],0],
+["A person who cuts hair is a _____.",["mechanic","barber","driver","engineer"],1],
+["Polite means _____.",["rude","respectful","lazy","weak"],1],
+["A library is a place where people _____ books.",["repair","borrow","paint","sell"],1],
+
+["The opposite of strong is _____.",["weak","brave","healthy","active"],0],
+["A factory is a place where things are _____.",["sold","made","borrowed","repaired"],1],
+["Ancient means _____.",["modern","old","expensive","dangerous"],1],
+["A passenger is someone who _____ in a vehicle.",["drives","rides","repairs","teaches"],1],
+["Brilliant means very _____.",["intelligent","weak","nervous","careless"],0],
+
+["The opposite of success is _____.",["progress","failure","courage","victory"],1],
+["A tool is used to _____ something.",["repair or build","sleep","borrow","travel"],0],
+["Confident means _____.",["shy","nervous","sure of yourself","lazy"],2],
+["A schedule is a _____.",["machine","plan of times","building","uniform"],1],
+["Reliable means _____.",["careless","trustworthy","selfish","impatient"],1],
+
+["She has lived here _____ 2020.",["for","since","from","at"],1],
+["They have worked here _____ five years.",["since","for","at","from"],1],
+["I have _____ visited London.",["never","yesterday","last","ago"],0],
+["Have you _____ tried sushi?",["ever","never","yesterday","ago"],0],
+["I’m going _____ my friend tomorrow.",["visit","visiting","to visit","visited"],2],
+
+["We _____ travel next week.",["are going to","goes to","going","went to"],0],
+["You _____ study more for the exam.",["should","shouldn’t","can’t","mustn’t"],0],
+["If it rains, we _____ at home.",["stay","will stay","stayed","staying"],1],
+["If I had more money, I _____ a new car.",["buy","bought","would buy","will buy"],2],
+["By the time we arrived, the film _____.",["started","had started","starts","starting"],1],
+
+["She asked me where I _____.",["live","lived","living","lives"],1],
+["The book _____ by millions of people.",["reads","is read","reading","read"],1],
+["He apologized _____ being late.",["for","to","at","from"],0],
+["I’m interested _____ learning languages.",["in","on","at","for"],0],
+["The teacher told us _____ quiet.",["be","to be","being","been"],1],
+
+["I enjoy _____ books.",["read","reading","reads","to reading"],1],
+["She’s the girl _____ won the competition.",["who","which","where","whose"],0],
+["If I _____ rich, I would travel the world.",["am","was","were","be"],2],
+["The room _____ yesterday.",["cleaned","was cleaned","cleaning","clean"],1],
+["I wish I _____ more free time.",["have","had","has","having"],1],
+
+["You _____ smoke here.",["must","mustn’t","can","should"],1],
+["You _____ wear a helmet while riding a bike.",["should","may","might","could"],0],
+["I stayed home _____ I was sick.",["because","but","so","although"],0],
+["I was tired, _____ I went to bed early.",["because","so","but","although"],1],
+["We _____ dinner when he arrived.",["had","were having","have","having"],1],
+
+["A deadline is _____.",["a holiday","a final time limit","a meeting room","a machine"],1],
+["A promotion means _____.",["losing a job","getting a higher position","taking a holiday","moving house"],1],
+["Efficient means _____.",["working well without waste","expensive","difficult","noisy"],0],
+["A complaint is _____.",["praise","dissatisfaction","invitation","success"],1],
+["Flexible means _____.",["able to change easily","dangerous","impossible","careless"],0],
+
+["A candidate is someone who _____ for a job.",["repairs","applies","teaches","drives"],1],
+["A solution is _____.",["a problem","an answer to a problem","a machine","a mistake"],1],
+["Accurate means _____.",["exact","careless","confusing","difficult"],0],
+["Sustainable means _____.",["temporary","able to continue for a long time","weak","noisy"],1],
+["A warehouse is used for _____ goods.",["storing","selling","repairing","borrowing"],0],
+
+["Creative people produce _____ ideas.",["boring","original","weak","expensive"],1],
+["A receipt is _____.",["proof of payment","a ticket","a passport","a menu"],0],
+["Curious people want to _____ more.",["hide","know","sleep","travel"],1],
+["The opposite of legal is _____.",["safe","public","illegal","modern"],2],
+["A contract is usually a _____ agreement.",["spoken","written","personal","secret"],1],
+
+["Outstanding means _____.",["terrible","excellent","weak","ordinary"],1],
+["A strategy is _____.",["a long-term plan","a machine","a complaint","a repair tool"],0],
+["Contribute means _____.",["destroy","give or add something","remove","refuse"],1],
+["Expand means _____.",["reduce","grow larger","separate","remove"],1],
+["A committee is a group formed to _____ something.",["discuss or manage","destroy","advertise","travel"],0],
+
+["Critical can mean _____.",["extremely important","weak","ordinary","careless"],0],
+["Awareness means _____.",["knowledge or understanding","confusion","silence","weakness"],0],
+["A maintenance technician repairs and _____ equipment.",["decorates","maintains","sells","borrows"],1],
+["An advantage is _____.",["a problem","a benefit","a punishment","a danger"],1],
+["Relevant means _____.",["connected to the topic","expensive","impossible","careless"],0]
+
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let submitted = false;
+
+function showQuestion(){
+
+  const q = questions[current];
+
+  let html = `
+  <div class="question">
+    <h3>Question ${current + 1} of ${questions.length}</h3>
+    <p>${q[0]}</p>
+  `;
+
+  q[1].forEach((option, i) => {
+
+    html += `
+      <label>
+        <input type="radio" name="answer" value="${i}" ${answers[current] === i ? "checked" : ""}>
+        ${String.fromCharCode(97+i)}) ${option}
+      </label><br><br>
+    `;
+  });
+
+  html += `</div>`;
+
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function saveAnswer(){
+
+  const selected = document.querySelector('input[name="answer"]:checked');
+
+  if(selected){
+    answers[current] = Number(selected.value);
+  }
+}
+
+function nextQuestion(){
+
+  saveAnswer();
+
+  if(current < questions.length - 1){
+    current++;
+    showQuestion();
+  }
+}
+
+function previousQuestion(){
+
+  saveAnswer();
+
+  if(current > 0){
+    current--;
+    showQuestion();
+  }
+}
+
+function getLevel(score){
+
+  if(score <= 30) return "Elementary Weak";
+  if(score <= 50) return "Elementary";
+  if(score <= 70) return "Strong Elementary";
+  if(score <= 85) return "Pre-Intermediate";
+  return "Strong Pre-Intermediate";
+}
+
+function submitTest(){
+
+  if(submitted){
+    alert("You have already submitted the test.");
+    return;
+  }
+
+  saveAnswer();
+
+  const name = document.getElementById("studentName").value.trim();
+
+  if(!name){
+    alert("Please write your name.");
+    return;
+  }
+
+  let score = 0;
+
+  answers.forEach((answer, index) => {
+
+    if(answer === questions[index][2]){
+      score++;
+    }
+  });
+
+  const level = getLevel(score);
+
+  const data = {
+    name: name,
+    score: score,
+    level: level,
+    total: questions.length,
+    date: new Date().toLocaleString()
+  };
+
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  submitted = true;
+
+  document.getElementById("quiz").style.display = "none";
+
+  document.querySelector(".next").style.display = "none";
+  document.querySelector(".prev").style.display = "none";
+  document.querySelector(".submit").style.display = "none";
+
+  document.getElementById("result").innerHTML =
+    "Thank you. Your answers have been submitted successfully.";
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
